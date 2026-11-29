@@ -9,8 +9,12 @@ import (
 	"net/http"
 	"os"
 
+	firebaseAuth "gzclp-tracker/internal/auth/firebase"
+
+	firebase "firebase.google.com/go"
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
+	"google.golang.org/api/option"
 )
 
 // main intializes everything required for the applicaiton server to start
@@ -22,17 +26,18 @@ func main() {
 		log.Fatalf("error SERVICE_ACCOUNT_PATH env is not set")
 	}
 
-	app, err := firestore.App(ctx, serviceAccountFilePath)
+	opt := option.WithAuthCredentialsFile(option.ServiceAccount, serviceAccountFilePath)
+	app, err := firebase.NewApp(ctx, nil, opt)
 	if err != nil {
 		log.Fatalf("error initializing firebase app: %v", err)
 	}
 
-	auth, err := firestore.Auth(ctx, app)
+	authClient, err := app.Auth(ctx)
 	if err != nil {
 		log.Fatalf("error initializing firebase auth: %v", err)
 	}
 
-	db, err := firestore.DB(ctx, app)
+	db, err := app.Firestore(ctx)
 	if err != nil {
 		log.Fatalf("error initializing firestore: %v", err)
 	}
@@ -42,6 +47,8 @@ func main() {
 			log.Printf("error closing firestore client: %v", err)
 		}
 	}()
+
+	auth := firebaseAuth.New(authClient)
 
 	userRepo := firestore.NewUserRepo(db)
 	userService := user.NewService(userRepo)

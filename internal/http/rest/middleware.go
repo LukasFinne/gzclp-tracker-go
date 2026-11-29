@@ -8,7 +8,7 @@ import (
 
 // TokenVerifier, verfies a JWT token and extracts the userID
 type TokenVerifier interface {
-	VerifyToken(ctx context.Context, idToken string) (string, error) // returns userID
+	VerifyToken(ctx context.Context, idToken string) (string, error) // VerifyToken returns the userID
 }
 
 // AuthMiddleware checks if an user is authorized
